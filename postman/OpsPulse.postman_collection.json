@@ -1,0 +1,60 @@
+{
+  "info": { "name": "OpsPulse API", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "incidentId", "value": "" },
+    { "key": "engineerId", "value": "" }
+  ],
+  "auth": { "type": "bearer", "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }] },
+  "item": [
+    {
+      "name": "Login (Admin)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+        "pm.collectionVariables.set('token', pm.response.json().token);"
+      ] } }],
+      "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@opspulse.dev\",\n  \"password\": \"Admin@1234\"\n}" } }
+    },
+    {
+      "name": "Register (Engineer)",
+      "request": { "auth": { "type": "noauth" }, "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/register",
+        "body": { "mode": "raw", "raw": "{\n  \"name\": \"Test User\",\n  \"email\": \"test.user@example.com\",\n  \"password\": \"Passw0rd!\"\n}" } }
+    },
+    { "name": "List users (Admin)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "const users = pm.response.json().users || [];",
+        "const eng = users.find(u => u.role === 'Engineer');",
+        "if (eng) pm.collectionVariables.set('engineerId', eng._id);"
+      ] } }],
+      "request": { "method": "GET", "url": "{{baseUrl}}/users" } },
+    {
+      "name": "Create incident",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('Status is 201', () => pm.response.to.have.status(201));",
+        "pm.collectionVariables.set('incidentId', pm.response.json().incident._id);"
+      ] } }],
+      "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/incidents",
+        "body": { "mode": "raw", "raw": "{\n  \"title\": \"API gateway timeouts\",\n  \"description\": \"Requests to the gateway time out after 30 seconds since 10:15.\",\n  \"severity\": \"High\"\n}" } }
+    },
+    { "name": "Create incident (invalid, expect 400)", "request": { "method": "POST", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/incidents", "body": { "mode": "raw", "raw": "{\n  \"title\": \"ab\",\n  \"description\": \"short\",\n  \"severity\": \"Huge\"\n}" } } },
+    { "name": "List incidents (filtered)", "request": { "method": "GET", "url": { "raw": "{{baseUrl}}/incidents?severity=High&page=1&limit=10", "host": ["{{baseUrl}}"], "path": ["incidents"], "query": [{ "key": "severity", "value": "High" }, { "key": "page", "value": "1" }, { "key": "limit", "value": "10" }] } } },
+    { "name": "Get incident", "request": { "method": "GET", "url": "{{baseUrl}}/incidents/{{incidentId}}" } },
+    { "name": "Assign incident (Admin)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/incidents/{{incidentId}}", "body": { "mode": "raw", "raw": "{\n  \"assignedTo\": \"{{engineerId}}\"\n}" } } },
+    { "name": "Status: In Progress", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/incidents/{{incidentId}}", "body": { "mode": "raw", "raw": "{\n  \"status\": \"In Progress\"\n}" } } },
+    { "name": "Status: Resolved without notes (expect 400)", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/incidents/{{incidentId}}", "body": { "mode": "raw", "raw": "{\n  \"status\": \"Resolved\"\n}" } } },
+    { "name": "Status: Resolved with notes", "request": { "method": "PUT", "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/incidents/{{incidentId}}", "body": { "mode": "raw", "raw": "{\n  \"status\": \"Resolved\",\n  \"resolutionNotes\": \"Increased the gateway timeout and restarted the upstream service.\"\n}" } } },
+    { "name": "Get history", "request": { "method": "GET", "url": "{{baseUrl}}/incidents/{{incidentId}}/activities" } },
+    { "name": "Dashboard stats", "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/stats" } },
+    { "name": "Delete incident (Admin)", "request": { "method": "DELETE", "url": "{{baseUrl}}/incidents/{{incidentId}}" } }
+  ]
+}
