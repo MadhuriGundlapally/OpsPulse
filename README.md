@@ -24,7 +24,7 @@ OpsPulse is a MERN application for recording operational incidents, assigning en
 - MongoDB running locally, or a MongoDB Atlas database and connection string
 - Internet access on the first test run if `mongodb-memory-server` needs to download its MongoDB test binary
 
-## Project structure
+## Project Structure
 
 ```text
 opspulse/
@@ -45,11 +45,11 @@ opspulse/
 └── README.md
 ```
 
-## Windows setup (PowerShell / VS Code)
+## Windows Setup (PowerShell / VS Code)
 
 Open the `opspulse` folder in VS Code. The `opspulse` folder is the project root containing `client`, `server`, `postman`, and this README.
 
-### 1. Configure the backend
+# 1. Configure the Backend
 
 Open a terminal at the project root:
 
@@ -68,7 +68,7 @@ Do not share or commit `.env`. The `.env.example` file is safe to share because 
 
 For MongoDB Atlas, make sure your current IP is allowed in Atlas Network Access and the database user has read/write access to the target database.
 
-### 2. Install backend dependencies
+# 2. Install Backend Dependencies
 
 From the project root:
 
@@ -77,9 +77,9 @@ cd server
 npm ci
 ```
 
-### 3. (Optional) Load demo data
+# 3. (Optional) Load Demo Data
 
-**Warning: the seed script deletes all existing users, incidents, and activity records in the database named by `MONGO_URI`. Only use a new, disposable development database. Never run this against production or data you need.**
+"Warning:" The seed script deletes all existing users, incidents, and activity records in the database named by `MONGO_URI`. Only use a new, disposable development database. Never run this against production or data you need.
 
 In `server/.env`, temporarily set:
 
@@ -104,7 +104,7 @@ Demo accounts:
 
 These are local demonstration credentials only. Do not use them in a deployed environment.
 
-### 4. Start the backend
+# 4. Start the Backend
 
 In the `server` terminal:
 
@@ -130,9 +130,9 @@ Expected response:
 
 Keep this terminal running.
 
-### 5. Install and start the frontend
+# 5. Install and Start the Frontend
 
-Open a **second** VS Code terminal at the project root:
+Open a second VS Code terminal at the project root:
 
 ```powershell
 cd client
@@ -144,7 +144,7 @@ Open the URL printed by Vite, normally http://localhost:5173.
 
 The Vite development server proxies `/api` requests to `http://localhost:5000`.
 
-## Run automated backend tests
+# Run Automated Backend Tests
 
 Open another terminal:
 
@@ -155,7 +155,7 @@ npm test
 
 The tests use `mongodb-memory-server`, so they do not use or erase your configured development database. The first run may download a MongoDB binary and therefore needs internet access. A successful test run ends with Jest reporting all test suites and tests passed.
 
-## Create a production frontend build
+# Create a Production Frontend Build
 
 ```powershell
 cd client
@@ -170,7 +170,7 @@ npm run preview
 
 The preview server serves only the frontend build. The backend API must still be running and deployed/configured separately for a real deployment.
 
-## Manual end-to-end verification
+# Manual End-to-End Verification
 
 Use this checklist before submission:
 
@@ -188,7 +188,7 @@ Use this checklist before submission:
 12. Test search, severity/status filters, assigned-to-me, and pagination.
 13. Confirm Admin can delete an incident and its history.
 
-## API endpoints
+# API Endpoints
 
 All endpoints except registration and login require `Authorization: Bearer <token>`.
 
@@ -207,24 +207,65 @@ All endpoints except registration and login require `Authorization: Bearer <toke
 | GET | `/api/dashboard/stats` | Dashboard metrics |
 | GET | `/api/health` | API health check |
 
-## Postman
+# Postman
 
 Import `postman/OpsPulse.postman_collection.json` into Postman. Use the Admin login request after running the optional demo seed. The collection stores the returned token for authenticated requests.
 
-## Security and known limitations
+# Security and Known Limitations
 
 - Never commit `.env` or publish real database credentials.
 - The server refuses to start if the JWT secret is missing, still the example placeholder, or shorter than 32 characters.
 - Demo seeding is disabled unless `ALLOW_DEMO_SEED=true`, and is blocked in production. It is destructive to the selected database.
-- The incident update and activity-history writes are separate database operations; the API reports a warning if history logging fails.
+- Incident updates and activity-history writes use separate operations in the standalone database fallback. If history logging fails, the API attempts compensating handling and reports a warning. Transaction support depends on the MongoDB deployment.
 - Browser tokens are stored in `localStorage`; for a production deployment, consider secure httpOnly cookies and a corresponding CSRF strategy.
 - Admin accounts are created through the local seed script; public registration always creates Engineer accounts.
 - Password reset, email notifications, real-time updates, and comments are not implemented.
 - Incident short IDs are derived from the MongoDB ObjectId and are not sequential.
 
-## Before submitting
+# AI-Assisted Development – Code0
 
-- Replace all local/demo environment values with secure deployment configuration.
+I used the Code0 VS Code extension during the development, code review, debugging, and verification of OpsPulse.
+
+# Activity 1 – MERN Architecture Analysis
+
+- Analyzed the React, Express, Node.js, and MongoDB architecture.
+- Reviewed API routes, authentication flow, and database models.
+- Outcome: Improved understanding of the application's architecture and data flow.
+
+# Activity 2 – React Frontend Code Review
+
+- Reviewed React components, state management, API integration, authentication, and error handling.
+- Identified frontend state synchronization and asynchronous request handling improvements.
+
+# Activity 3 – Backend Security Review
+
+- Reviewed JWT authentication, authorization, password handling, input validation, and database operations.
+- Identified security and data-consistency improvements.
+
+# Activity 4 – Testing and Debugging Review
+
+- Reviewed the existing Jest and Supertest testing setup.
+- Identified missing security, regression, and edge-case tests.
+
+# Activity 5 – Independent Verification
+
+- Independently reviewed previously identified frontend and backend issues.
+- Investigated the incident reassignment authorization race.
+- Used Code0 assistance to implement a targeted fix and add a regression test.
+
+# Verified Test Results
+
+| Verification | Result |
+|---|---|
+| Backend Jest test suites | 2 passed |
+| Backend test cases | 21 passed |
+| Frontend production build | Successful |
+| Vite modules transformed | 2,297 |
+
+Testing was performed locally after the incident reassignment regression test was added. Other identified security and frontend improvements remain future work.
+
+# Before Submitting
+
 - Do not include `.env`, `node_modules`, or `client/dist` in the source ZIP.
 - Run `npm ci` in both `server` and `client`.
 - Run `npm test` in `server`.
