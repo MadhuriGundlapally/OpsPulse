@@ -3,6 +3,7 @@ const app = require('../src/app');
 const db = require('./helpers/db');
 const { makeUser, auth, sampleIncident } = require('./helpers/users');
 const Activity = require('../src/models/Activity');
+const Incident = require('../src/models/Incident');
 
 beforeAll(db.connect);
 afterEach(db.clear);
@@ -69,6 +70,42 @@ describe('Incident API', () => {
     const { body } = await create(admin.token);
     const res = await request(app).put(`/api/incidents/${body.incident._id}`).set(auth(eng.token)).send({ severity: 'Low' });
     expect(res.status).toBe(403);
+  });
+
+  test('an Engineer is rejected if reassigned after the authorization check begins', async () => {
+    const originalEngineer = await makeUser('Engineer', 'Eve');
+    const replacementEngineer = await makeUser('Engineer', 'Ian');
+    const admin = await makeUser('Admin', 'Adam');
+    const { body } = await create(
+      admin.token,
+      { ...sampleIncident, assignedTo: originalEngineer.user._id }
+    );
+
+    const originalFindById = Incident.findById.bind(Incident);
+    let findCount = 0;
+    const findSpy = jest.spyOn(Incident, 'findById').mockImplementation((id) => {
+      findCount += 1;
+      if (findCount === 2) {
+        const reassignedDocument = originalFindById(id).then((incident) => {
+          incident.assignedTo = replacementEngineer.user._id;
+          return incident;
+        });
+        return { session: () => reassignedDocument };
+      }
+      return originalFindById(id);
+    });
+
+    try {
+      const res = await request(app)
+        .put(`/api/incidents/${body.incident._id}`)
+        .set(auth(originalEngineer.token))
+        .send({ severity: 'Low' });
+
+      expect(res.status).toBe(403);
+      expect((await Incident.findById(body.incident._id)).severity).toBe('High');
+    } finally {
+      findSpy.mockRestore();
+    }
   });
 
   test('the assigned Engineer can change status and severity, and both are logged', async () => {

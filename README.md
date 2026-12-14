@@ -32,6 +32,26 @@ OpsPulse is a MERN application for recording operational incidents, assigning en
 | API Testing | Postman |
 | Version Control | Git, GitHub |
 
+## Admin Demo Screenshots
+
+The following screenshots show the OpsPulse application using the Admin demo account.
+
+### 1. Admin Login Page
+
+![Admin Login Page](screenshots/login%20page.png)
+
+### 2. Admin Dashboard
+
+![Admin Dashboard](screenshots/DashBoard%20page.png)
+
+### 3. Admin Incident Management
+
+![Admin Incident Management](screenshots/Incidents.png)
+
+### 4. Admin Activity History
+
+![Admin Activity History](screenshots/Activity-history.png)
+
 ## Requirements
 
 - Node.js 18 or later (Node.js 20 or 22 LTS recommended)
@@ -44,7 +64,10 @@ OpsPulse is a MERN application for recording operational incidents, assigning en
 ```text
 opspulse/
 ├── client/
+│   ├── public/
+│   │   └── favicon.svg
 │   ├── src/                     React frontend source
+│   ├── index.html
 │   ├── package.json
 │   └── package-lock.json
 ├── server/
@@ -63,6 +86,7 @@ opspulse/
 │   ├── package.json
 │   └── package-lock.json
 ├── postman/                     Postman collection
+├── screenshots/                 Admin demo screenshots
 ├── .gitignore
 └── README.md
 ```
@@ -312,7 +336,7 @@ Testing was performed locally after the incident reassignment regression test wa
 
 ## Screenshots and Demo
 
-Add genuine screenshots of the running application to a `screenshots/` folder in the repository if you have captured them.
+The Admin demo screenshots are documented in the Admin Demo Screenshots section above.
 
 Useful screenshots include:
 
@@ -327,15 +351,15 @@ If you deploy the application, add the actual live demo URL here. Do not use the
 
 ## Before Submitting
 
-- Confirm `.env` is not committed.
-- Confirm `node_modules` and `client/dist` are excluded from the source repository.
-- Confirm the GitHub repository is public.
-- Run `npm ci` in both `server` and `client`.
-- Run `npm test` in `server`.
-- Run `npm run build` in `client`.
-- Complete the manual end-to-end checklist.
-- Capture genuine screenshots of the running application.
-- Complete any assignment-specific AI/tool usage or reflection section yourself. Do not claim work or verification you did not perform.
+- [ ] Confirm `.env` is not committed.
+- [ ] Confirm `node_modules` and `client/dist` are excluded from the source repository.
+- [ ] Confirm the GitHub repository is public.
+- [ ] Run `npm ci` in both `server` and `client`.
+- [ ] Run `npm test` in `server`.
+- [ ] Run `npm run build` in `client`.
+- [ ] Complete the manual end-to-end checklist.
+- [ ] Capture genuine screenshots of the running application.
+- [ ] Complete any assignment-specific AI/tool usage or reflection section yourself. Do not claim work or verification you did not perform.
 
 ## Repository
 

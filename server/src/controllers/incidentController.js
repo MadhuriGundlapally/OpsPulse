@@ -118,6 +118,12 @@ exports.updateIncident = asyncHandler(async (req, res) => {
     const live = await sessionFindById(Incident, req.params.id, session);
     if (!live) throw new ApiError(404, 'Incident not found.');
 
+    const liveIsAdmin = req.user.role === 'Admin';
+    const liveIsAssignee = live.assignedTo && live.assignedTo.equals(req.user._id);
+    if (!liveIsAdmin && !liveIsAssignee) {
+      throw new ApiError(403, 'Only an Admin or the assigned engineer can update this incident.');
+    }
+
     const entries = [];
     const previous = live.toObject();
 
